@@ -143,6 +143,64 @@ show_preview() {
   fi
 }
 
+format_diff() {
+  local file="$1"
+  perl -e '
+    use strict;
+    use warnings;
+    my $file = $ARGV[0];
+    open my $in, "<", $file or die "open $file: $!";
+    my @lines = <$in>;
+    close $in;
+
+    my $fmt_range = sub {
+      my ($start, $count) = @_;
+      $count = 1 unless defined $count;
+      return "empty" if $count == 0 && $start == 0;
+      return "after line $start" if $count == 0;
+      return "line $start" if $count == 1;
+      return "lines $start-" . ($start + $count - 1);
+    };
+
+    my @out;
+    my ($in_hunk, $rem_naive, $rem_main) = (0, 0, 0);
+    for my $line (@lines) {
+      if ($line =~ /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/) {
+        $in_hunk = 1;
+        $rem_naive = defined($2) ? $2 : 1;
+        $rem_main  = defined($4) ? $4 : 1;
+        push @out, "[naive: " . $fmt_range->($1, $2) . " | main: " . $fmt_range->($3, $4) . "]\n";
+        next;
+      }
+      if ($in_hunk && ($rem_naive > 0 || $rem_main > 0 || $line =~ /^\\ /)) {
+        if ($line =~ /^-(.*)$/s) {
+          $rem_naive-- if $rem_naive > 0;
+          push @out, "(naive) $1";
+        } elsif ($line =~ /^\+(.*)$/s) {
+          $rem_main-- if $rem_main > 0;
+          push @out, "(main)  $1";
+        } elsif ($line =~ /^ (.*)$/s) {
+          $rem_naive-- if $rem_naive > 0;
+          $rem_main--  if $rem_main > 0;
+          push @out, "        $1";
+        } elsif ($line =~ /^\\ /) {
+          push @out, "        $line";
+        } else {
+          push @out, $line;
+        }
+        next;
+      }
+      $in_hunk = 0;
+      next if $line =~ /^(?:---|\+\+\+) /;
+      push @out, $line;
+    }
+
+    open my $out_fh, ">", $file or die "write $file: $!";
+    print {$out_fh} @out;
+    close $out_fh;
+  ' "$file"
+}
+
 DIFF_OPTS=(-u)
 if [ "$IGNORE_SPACE" -eq 1 ]; then
   DIFF_OPTS=(-uw)
@@ -214,9 +272,10 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
   fi
 
   if ! diff "${DIFF_OPTS[@]}" out_naive.txt out_main.txt > diff.txt; then
+    format_diff diff.txt
     if [ -t 1 ]; then echo ""; fi
     echo "${C_RED}${C_BOLD}[WA]${C_RESET} Case #$CASE_NUM (${ms} ms)"
-    show_preview "diff (- expected: out_naive.txt, + actual: out_main.txt)" diff.txt
+    show_preview "diff (out_naive.txt vs out_main.txt)" diff.txt
     show_preview "input (in.txt)" in.txt
     echo "${C_CYAN}Reproduce:${C_RESET} ./main < in.txt"
     exit 1

@@ -51,7 +51,7 @@
 ### 判定と出力ファイル
 
 - **`[AC]` / `[PASS]`**: 通過ケース数・直近/最大/平均実行時間（ms）を表示します。
-- **`[WA]`**: `diff -u out_naive.txt out_main.txt` の差分（`diff.txt`）と入力 `in.txt` を表示して停止します。
+- **`[WA]`**: `out_naive.txt` と `out_main.txt` の差分（`diff.txt`）と入力 `in.txt` を表示して停止します。
 - **`[RE]` / `[TLE]`**: エラーコード / シグナル・経過時間・`main` の stderr（`main_err.txt`）・`in.txt` を表示して停止します。
 - **`[GEN_ERR]` / `[NAIVE_ERR]`**: `gen` または `naive` 実行時のエラーを表示して停止します。
 
@@ -59,25 +59,21 @@
 
 ### `diff.txt` の見方
 
-`diff.txt` は `diff -u out_naive.txt out_main.txt`（Unified diff 形式）の出力です。
+`diff.txt` は `diff -u out_naive.txt out_main.txt` の結果を `(naive)` / `(main)` 表記に整形したものです。
 
-```diff
---- out_naive.txt   2026-12-02 16:00:00
-+++ out_main.txt    2026-12-02 16:00:00
-@@ -1,4 +1,4 @@
- 10
--20
-+21
- 30
- 40
+```text
+[naive: lines 1-4 | main: lines 1-4]
+        10
+(naive) 20
+(main)  21
+        30
+        40
 ```
 
-- **`--- out_naive.txt`**: `-` 側が正解（`naive.cpp` の出力）です。
-- **`+++ out_main.txt`**: `+` 側が自分の解答（`main.cpp` の出力）です。
-- **`@@ -a,b +c,d @@`**: 差分周辺の行番号範囲を表します（`out_naive.txt` の `a` 行目から `b` 行分と、`out_main.txt` の `c` 行目から `d` 行分）。
-- **先頭が半角スペースの行**: 両者の出力が一致している前後の文脈行です。
-- **先頭が `-` の行**: `out_naive.txt` にのみある行（本来出力されるべき値）です。
-- **先頭が `+` の行**: `out_main.txt` にのみある行（`main.cpp` が誤って出力した値）です。
+- **`[naive: ... | main: ...]`**: 差分周辺の行番号範囲を表します（空出力のときは `empty`、片方への挿入時は `after line N` になります）。
+- **`(naive)`**: 正解（`out_naive.txt`）にのみある行（本来出力されるべき値）です。
+- **`(main)`**: 自分の解答（`out_main.txt`）にのみある行（`main.cpp` が誤って出力した値）です。
+- **ラベルなし（先頭が空白）の行**: 両者の出力が一致している前後の文脈行です。
 - **`\ No newline at end of file`**: ファイル末尾に改行がないことを示す注記です（片方だけ末尾改行が抜けていると差分として検出されます）。
 
 ---
