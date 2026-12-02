@@ -175,7 +175,7 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
   fi
 
   rc=0
-  if info="$(run_with_limit "$TIMEOUT_SEC" in.txt out1.txt main_err.txt ./main)"; then
+  if info="$(run_with_limit "$TIMEOUT_SEC" in.txt out_main.txt main_err.txt ./main)"; then
     rc=0
   else
     rc=$?
@@ -200,7 +200,7 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
 
   naive_tlim=$(perl -e "print $TIMEOUT_SEC * 5")
   rc_naive=0
-  if info_naive="$(run_with_limit "$naive_tlim" in.txt out2.txt naive_err.txt ./naive)"; then
+  if info_naive="$(run_with_limit "$naive_tlim" in.txt out_naive.txt naive_err.txt ./naive)"; then
     rc_naive=0
   else
     rc_naive=$?
@@ -213,10 +213,10 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
     exit 1
   fi
 
-  if ! diff "${DIFF_OPTS[@]}" out2.txt out1.txt > diff.txt; then
+  if ! diff "${DIFF_OPTS[@]}" out_naive.txt out_main.txt > diff.txt; then
     if [ -t 1 ]; then echo ""; fi
     echo "${C_RED}${C_BOLD}[WA]${C_RESET} Case #$CASE_NUM (${ms} ms)"
-    show_preview "diff (expected: out2.txt vs actual: out1.txt)" diff.txt
+    show_preview "diff (- expected: out_naive.txt, + actual: out_main.txt)" diff.txt
     show_preview "input (in.txt)" in.txt
     echo "${C_CYAN}Reproduce:${C_RESET} ./main < in.txt"
     exit 1

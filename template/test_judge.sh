@@ -11,7 +11,7 @@ usage() {
 Usage: test_judge.sh [options]
   Stress-test ./main (main.cpp) using ./gen (gen.cpp) and ./checker (checker.cpp).
   Designed for problems with multiple valid answers (special judge).
-  Checker interface: ./checker in.txt out1.txt (exit 0 = AC, non-zero = WA)
+  Checker interface: ./checker in.txt out_main.txt (exit 0 = AC, non-zero = WA)
 
 Options:
   -n <count>   Maximum number of test cases (default: 0 = unlimited)
@@ -169,7 +169,7 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
   fi
 
   rc=0
-  if info="$(run_with_limit "$TIMEOUT_SEC" in.txt out1.txt main_err.txt ./main)"; then
+  if info="$(run_with_limit "$TIMEOUT_SEC" in.txt out_main.txt main_err.txt ./main)"; then
     rc=0
   else
     rc=$?
@@ -192,13 +192,13 @@ while [ "$MAX_CASES" -eq 0 ] || [ "$CASE_NUM" -lt "$MAX_CASES" ]; do
     exit 1
   fi
 
-  if ! ./checker in.txt out1.txt > checker_out.txt 2> checker_err.txt; then
+  if ! ./checker in.txt out_main.txt > checker_out.txt 2> checker_err.txt; then
     if [ -t 1 ]; then echo ""; fi
     echo "${C_RED}${C_BOLD}[WA]${C_RESET} Case #$CASE_NUM (${ms} ms)"
     show_preview "checker message" checker_err.txt
     show_preview "input (in.txt)" in.txt
-    show_preview "output (out1.txt)" out1.txt
-    echo "${C_CYAN}Reproduce:${C_RESET} ./main < in.txt > out1.txt && ./checker in.txt out1.txt"
+    show_preview "output (out_main.txt)" out_main.txt
+    echo "${C_CYAN}Reproduce:${C_RESET} ./main < in.txt > out_main.txt && ./checker in.txt out_main.txt"
     exit 1
   fi
 
