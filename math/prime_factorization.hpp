@@ -105,7 +105,9 @@ inline void collect_factors(Word n, std::vector<long long>& factors) {
  * @brief 64 ビットの正整数 n を素因数分解する。
  * @return (素因数, 指数) のペアを素因数の昇順で返す。n = 1 のときは空。
  * @throws std::invalid_argument n <= 0 のとき。
- * @note 前計算は不要。素数判定は決定的で、因数の探索には乱択を用いる。
+ * @note 前計算は不要。64 ビット演算を O(1) とすると、決定的な素数判定は O(log n)。
+ *       乱択による因数探索 1 回は、対象の最小素因数を p として期待 O(sqrt(p))。
+ *       n が同程度の 2 素数の積なら期待 O(n^(1/4))。追加メモリは O(log n)。
  *       コンパイラの unsigned __int128 拡張が必要。
  */
 [[nodiscard]] inline std::vector<std::pair<long long, long long>> prime_factorization(long long n) {
