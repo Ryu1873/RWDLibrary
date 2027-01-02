@@ -10,8 +10,8 @@
 /**
  * @brief 区間加算・代入・chmin・chmax・和・最小値・最大値を扱う Segment Tree Beats。
  * @tparam T 要素および取得値の型 (64 ビット以下の符号付き整数型、既定は long long)。
- * @note 区間はすべて 0-indexed の半開区間 [l, r)。構築時間・使用領域は O(N)。
- *       add、update、sum、min、max は最悪 O(log N)。全操作を混ぜた Q 回の操作は
+ * @note 添字は 0-indexed、区間は半開区間 [l, r)。構築時間・使用領域は O(N)。
+ *       1 点操作と区間 add、update、sum、min、max は最悪 O(log N)。全操作を混ぜた Q 回の操作は
  *       合計 O((N + Q) log^2 N)。更新後の各要素と sum の返り値は T に収まること。
  */
 template <std::signed_integral T = long long>
@@ -192,6 +192,12 @@ private:
         if (l < r) modify<Op>(0, 0, n_, l, r, x);
     }
 
+    template <Operation Op>
+    void modify(long long p, T x) {
+        assert(0 <= p && p < n_);
+        modify<Op>(0, 0, n_, p, p + 1, x);
+    }
+
     template <auto Member, typename Combine>
     auto query(long long k, long long left, long long right,
                long long l, long long r, Combine combine) const {
@@ -234,14 +240,32 @@ public:
     /** @brief [l, r) の各要素に x を加える。 */
     void add(long long l, long long r, T x) { modify<Operation::Add>(l, r, x); }
 
+    /** @brief a[p] に x を加える。 */
+    void add(long long p, T x) { modify<Operation::Add>(p, x); }
+
     /** @brief [l, r) の各要素に x を代入する。 */
     void update(long long l, long long r, T x) { modify<Operation::Update>(l, r, x); }
+
+    /** @brief a[p] に x を代入する。 */
+    void update(long long p, T x) { modify<Operation::Update>(p, x); }
 
     /** @brief [l, r) の各要素 a[i] を min(a[i], x) にする。 */
     void chmin(long long l, long long r, T x) { modify<Operation::Chmin>(l, r, x); }
 
+    /** @brief a[p] を min(a[p], x) にする。 */
+    void chmin(long long p, T x) { modify<Operation::Chmin>(p, x); }
+
     /** @brief [l, r) の各要素 a[i] を max(a[i], x) にする。 */
     void chmax(long long l, long long r, T x) { modify<Operation::Chmax>(l, r, x); }
+
+    /** @brief a[p] を max(a[p], x) にする。 */
+    void chmax(long long p, T x) { modify<Operation::Chmax>(p, x); }
+
+    /** @brief a[p] を返す。 */
+    T get(long long p) const {
+        assert(0 <= p && p < n_);
+        return min(p, p + 1);
+    }
 
     /** @brief [l, r) の和を返す。空区間では 0。 */
     T sum(long long l, long long r) const {
